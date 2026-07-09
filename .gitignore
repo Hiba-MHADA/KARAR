@@ -4,3 +4,4 @@ __pycache__/
 transformation/karar_credit_scoring/target/
 transformation/karar_credit_scoring/logs/
 transformation/karar_credit_scoring/dbt_packages/
+transformation/logs/
