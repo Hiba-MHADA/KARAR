@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: mart_credit_scoring
+    description: "Table analytique finale : 1 ligne par client, données démographiques + historique crédit, prête pour scoring de risque."
+    columns:
+      - name: client_id
+        description: "Identifiant unique du client"
+        tests:
+          - unique
+          - not_null
+      - name: age
+        tests:
+          - not_null
+      - name: credit_amount
+        tests:
+          - not_null
+      - name: sex
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['male', 'female']
+      - name: housing
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['own', 'free', 'rent']

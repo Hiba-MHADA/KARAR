@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_clients
+    description: "Vue de nettoyage des données démographiques brutes : renommage, mapping du code job vers un libellé lisible."
+    columns:
+      - name: client_id
+        tests:
+          - not_null
+
+  - name: stg_credit_history
+    description: "Vue de nettoyage de l'historique financier : les comptes absents (NULL) sont convertis en catégorie explicite 'none'."
+    columns:
+      - name: client_id
+        tests:
+          - not_null

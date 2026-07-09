@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    database: karar_credit_scoring
+    schema: raw
+    tables:
+      - name: raw_clients
+        description: "Données démographiques brutes chargées par dlt (Membre 1)"
+      - name: raw_credit_history
+        description: "Historique financier brut chargé par dlt (Membre 1)"
