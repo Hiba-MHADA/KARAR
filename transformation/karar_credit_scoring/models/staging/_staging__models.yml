@@ -5,12 +5,88 @@ models:
     description: "Vue de nettoyage des données démographiques brutes : renommage, mapping du code job vers un libellé lisible."
     columns:
       - name: client_id
+        description: "Identifiant unique du client (clé primaire, hérité de raw_clients)."
         tests:
           - not_null
+          - unique
+      - name: age
+        description: "Âge du client en années."
+        tests:
+          - not_null
+          - within_range:
+              arguments:
+                min_value: 18
+                max_value: 100
+      - name: sex
+        description: "Sexe déclaré du client."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['male', 'female']
+      - name: job_code
+        description: "Code emploi brut (0 à 3), source non transformée."
+        tests:
+          - not_null
+          - within_range:
+              arguments:
+                min_value: 0
+                max_value: 3
+      - name: job_level
+        description: "Libellé lisible du niveau d'emploi, dérivé de job_code."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['unskilled_non_resident', 'unskilled_resident', 'skilled', 'highly_skilled']
+      - name: housing
+        description: "Type de logement du client."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['own', 'rent', 'free']
 
   - name: stg_credit_history
     description: "Vue de nettoyage de l'historique financier : les comptes absents (NULL) sont convertis en catégorie explicite 'none'."
     columns:
       - name: client_id
+        description: "Identifiant client, clé de jointure vers stg_clients."
         tests:
           - not_null
+          - unique
+      - name: saving_accounts
+        description: "Statut du compte épargne. 'none' signifie explicitement absence de compte (pas une valeur manquante)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['none', 'little', 'moderate', 'quite rich', 'rich']
+      - name: checking_account
+        description: "Statut du compte courant. 'none' signifie explicitement absence de compte (pas une valeur manquante)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['none', 'little', 'moderate', 'rich']
+      - name: credit_amount
+        description: "Montant du crédit demandé, en devise du dataset source (DM)."
+        tests:
+          - not_null
+          - positive_value
+      - name: duration
+        description: "Durée du crédit demandé, en mois."
+        tests:
+          - not_null
+          - positive_value
+          - within_range:
+              arguments:
+                min_value: 1
+                max_value: 120
+      - name: purpose
+        description: "Motif du crédit demandé."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['business', 'car', 'domestic appliances', 'education', 'furniture/equipment', 'radio/TV', 'repairs', 'vacation/others']

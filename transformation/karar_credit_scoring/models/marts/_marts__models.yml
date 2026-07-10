@@ -1,27 +1,153 @@
-version: 2
+﻿version: 2
 
 models:
   - name: mart_credit_scoring
-    description: "Table analytique finale : 1 ligne par client, données démographiques + historique crédit, prête pour scoring de risque."
+    description: "Table analytique finale : 1 ligne par client, donnees demographiques + historique credit, prete pour scoring de risque. Certifiee par Membre 3 - voir docs/DATA_CONTRACT.md."
+    config:
+      contract:
+        enforced: true
     columns:
       - name: client_id
-        description: "Identifiant unique du client"
+        description: "Identifiant unique du client."
+        data_type: bigint
+        constraints:
+          - type: not_null
         tests:
           - unique
           - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_clients')
+                field: client_id
+              config:
+                severity: error
+
       - name: age
+        description: "Age du client en annees."
+        data_type: bigint
+        constraints:
+          - type: not_null
         tests:
           - not_null
-      - name: credit_amount
+          - within_range:
+              arguments:
+                min_value: 18
+                max_value: 100
+
+      - name: age_bracket
+        description: "Tranche d'age derivee de age : <25, 25-40, 41-60, 60+."
+        data_type: varchar
+        constraints:
+          - type: not_null
         tests:
           - not_null
+          - accepted_values:
+              arguments:
+                values: ['<25', '25-40', '41-60', '60+']
+
       - name: sex
+        description: "Sexe declare du client."
+        data_type: varchar
+        constraints:
+          - type: not_null
         tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: ['male', 'female']
-      - name: housing
+
+      - name: job_code
+        description: "Code emploi brut (0-3)."
+        data_type: bigint
         tests:
+          - not_null
+          - within_range:
+              arguments:
+                min_value: 0
+                max_value: 3
+
+      - name: job_level
+        description: "Libelle lisible du niveau d'emploi."
+        data_type: varchar
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['unskilled_non_resident', 'unskilled_resident', 'skilled', 'highly_skilled']
+
+      - name: housing
+        description: "Type de logement du client."
+        data_type: varchar
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: ['own', 'free', 'rent']
+
+      - name: saving_accounts
+        description: "Statut du compte epargne ('none' = pas de compte, valeur metier explicite)."
+        data_type: varchar
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['none', 'little', 'moderate', 'quite rich', 'rich']
+
+      - name: checking_account
+        description: "Statut du compte courant ('none' = pas de compte, valeur metier explicite)."
+        data_type: varchar
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['none', 'little', 'moderate', 'rich']
+
+      - name: credit_amount
+        description: "Montant du credit demande (devise du dataset source, DM)."
+        data_type: bigint
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - positive_value
+
+      - name: duration
+        description: "Duree du credit demande, en mois."
+        data_type: bigint
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - positive_value
+          - within_range:
+              arguments:
+                min_value: 1
+                max_value: 120
+
+      - name: purpose
+        description: "Motif du credit demande."
+        data_type: varchar
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['business', 'car', 'domestic appliances', 'education', 'furniture/equipment', 'radio/TV', 'repairs', 'vacation/others']
+
+      - name: amount_per_month
+        description: "Feature derivee : credit_amount / duration, arrondie a 2 decimales."
+        data_type: double
+        constraints:
+          - type: not_null
+        tests:
+          - not_null
+          - positive_value
