@@ -1,13 +1,9 @@
-import mlflow
+import joblib
 import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-MLFLOW_TRACKING_URI = "sqlite:///ml/mlflow.db"
-MODEL_URI = "models:/karar_credit_scoring_model@champion"
-
-mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
-model = mlflow.pyfunc.load_model(MODEL_URI)
+model = joblib.load("ml/model.pkl")
 
 app = FastAPI(title="KARAR Credit Scoring API")
 
@@ -23,6 +19,7 @@ class CreditRequest(BaseModel):
     saving_accounts: str
     checking_account: str
     purpose: str
+
 
 @app.get("/health")
 def health():
