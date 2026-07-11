@@ -1,7 +1,10 @@
-venv/
-__pycache__/
+
 *.pyc
 transformation/karar_credit_scoring/target/
 transformation/karar_credit_scoring/logs/
 transformation/karar_credit_scoring/dbt_packages/
 transformation/logs/
+venv/
+ml/mlruns/
+ml/mlartifacts/
+__pycache__/
